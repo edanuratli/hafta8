@@ -1,0 +1,170 @@
+
+Edanur Atlı
+
+
+
+create database bisikletci;
+go
+use bisikletci 
+go
+CREATE SCHEMA production;///// sonrasında sil
+go//////////////////////////// sonrasında sil
+
+CREATE SCHEMA sales;////////// sonrasında sil
+go//////////////////////////// sonrasında sil
+
+-- create tables
+CREATE TABLE kategoriler (
+	category_id INT IDENTITY (1, 1) PRIMARY KEY,
+	category_name VARCHAR (255) NOT NULL
+);
+
+CREATE TABLE markalar (
+	brand_id INT IDENTITY (1, 1) PRIMARY KEY,
+	brand_name VARCHAR (255) NOT NULL
+);
+
+CREATE TABLE urunler (
+	product_id INT IDENTITY (1, 1) PRIMARY KEY,
+	product_name VARCHAR (255) NOT NULL,
+	brand_id INT NOT NULL,
+	category_id INT NOT NULL,
+	model_year SMALLINT NOT NULL,
+	list_price DECIMAL (10, 2) NOT NULL,
+	FOREIGN KEY (category_id) REFERENCES kategoriler (category_id) ON DELETE CASCADE ON UPDATE CASCADE,
+	FOREIGN KEY (brand_id) REFERENCES markalar (brand_id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE musteriler (
+	customer_id INT IDENTITY (1, 1) PRIMARY KEY,
+	first_name VARCHAR (255) NOT NULL,
+	last_name VARCHAR (255) NOT NULL,
+	phone VARCHAR (25),
+	email VARCHAR (255) NOT NULL,
+	street VARCHAR (255),
+	city VARCHAR (50),
+	state VARCHAR (25),
+	zip_code VARCHAR (5)
+);
+
+CREATE TABLE magazalar (
+	store_id INT IDENTITY (1, 1) PRIMARY KEY,
+	store_name VARCHAR (255) NOT NULL,
+	phone VARCHAR (25),
+	email VARCHAR (255),
+	street VARCHAR (255),
+	city VARCHAR (255),
+	state VARCHAR (10),
+	zip_code VARCHAR (5)
+);
+
+CREATE TABLE calisanlar (
+	staff_id INT IDENTITY (1, 1) PRIMARY KEY,
+	first_name VARCHAR (50) NOT NULL,
+	last_name VARCHAR (50) NOT NULL,
+	email VARCHAR (255) NOT NULL UNIQUE,
+	phone VARCHAR (25),
+	active tinyint NOT NULL,
+	store_id INT NOT NULL,
+	manager_id INT,
+	FOREIGN KEY (store_id) REFERENCES magazalar (store_id) ON DELETE CASCADE ON UPDATE CASCADE,
+	FOREIGN KEY (manager_id) REFERENCES calisanlar (staff_id) ON DELETE NO ACTION ON UPDATE NO ACTION
+);
+
+CREATE TABLE siparisler (
+	order_id INT IDENTITY (1, 1) PRIMARY KEY,
+	customer_id INT,
+	order_status tinyint NOT NULL,
+	-- Order status: 1 = Pending; 2 = Processing; 3 = Rejected; 4 = Completed
+	order_date DATE NOT NULL,
+	required_date DATE NOT NULL,
+	shipped_date DATE,
+	store_id INT NOT NULL,
+	staff_id INT NOT NULL,
+	FOREIGN KEY (customer_id) REFERENCES musteriler (customer_id) ON DELETE CASCADE ON UPDATE CASCADE,
+	FOREIGN KEY (store_id) REFERENCES magazalar (store_id) ON DELETE CASCADE ON UPDATE CASCADE,
+	FOREIGN KEY (staff_id) REFERENCES calisanlar (staff_id) ON DELETE NO ACTION ON UPDATE NO ACTION
+);
+
+CREATE TABLE siparis_detay (
+	order_id INT,
+	item_id INT,
+	product_id INT NOT NULL,
+	quantity INT NOT NULL,
+	list_price DECIMAL (10, 2) NOT NULL,
+	discount DECIMAL (4, 2) NOT NULL DEFAULT 0,
+	PRIMARY KEY (order_id, item_id),
+	FOREIGN KEY (order_id) REFERENCES siparisler (order_id) ON DELETE CASCADE ON UPDATE CASCADE,
+	FOREIGN KEY (product_id) REFERENCES urunler (product_id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE stok (
+	store_id INT,
+	product_id INT,
+	quantity INT,
+	PRIMARY KEY (store_id, product_id),
+	FOREIGN KEY (store_id) REFERENCES magazalar (store_id) ON DELETE CASCADE ON UPDATE CASCADE,
+	FOREIGN KEY (product_id) REFERENCES urunler (product_id) ON DELETE CASCADE ON UPDATE CASCADE
+
+
+
+
+
+
+
+JOIN///////////finalde var vizede yok
+
+
+
+
+
+
+SELECT        siparis_detay.order_id, siparis_detay.item_id, siparis_detay.product_id, siparis_detay.quantity, siparis_detay.list_price, siparis_detay.discount, siparisler.order_id AS Expr1, siparisler.customer_id, siparisler.order_status, 
+                         siparisler.order_date, siparisler.required_date, siparisler.shipped_date, siparisler.store_id, siparisler.staff_id
+FROM            siparis_detay INNER JOIN
+                         siparisler ON siparis_detay.order_id = siparisler.order_id
+
+
+
+
+
+
+
+SELECT        siparis_detay.order_id, siparis_detay.item_id, siparis_detay.product_id, siparis_detay.quantity, siparis_detay.list_price, siparis_detay.discount, siparisler.order_id AS Expr1, siparisler.customer_id, siparisler.order_status, 
+                         siparisler.order_date, siparisler.required_date, siparisler.shipped_date, siparisler.store_id, siparisler.staff_id
+FROM            siparis_detay INNER JOIN
+                         siparisler ON siparis_detay.order_id = siparisler.order_id
+
+
+
+
+
+
+
+/////////// a harfi ile baslayam first_nameler
+SELECT        customer_id, first_name, last_name, phone, email, street, city, state, zip_code
+FROM            musteriler
+WHERE        (first_name LIKE 'a%')
+
+SELECT        customer_id, first_name, last_name, phone, email, street, city, state, zip_code
+FROM            musteriler
+WHERE        (customer_id BETWEEN 20 AND 25)
+
+
+SELECT  *
+FROM musteriler
+WHERE  ( customer_id >
+( SELECT AVG (customer_id), AS Expr1
+FROM musteriler AS musteriler_1)
+
+
+
+SELECT        *
+FROM            urunler
+WHERE (model_year BETWEEN 2016 AND 2018) AND (list_price < 1000)
+
+
+
+SELECT AVG(list_price) AS Expr1
+FROM urunler
+WHERE (model_year BETWEEN 2016 AND 2018) AND (list_price <1000)
